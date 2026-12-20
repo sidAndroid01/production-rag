@@ -18,7 +18,7 @@ from evals.evaluate import (
 
 def test_memory_backend_meets_its_regression_thresholds() -> None:
     report = evaluate(load_dataset(DEFAULT_DATASET))
-    assert report.queries == 50 and report.unanswerable == 10
+    assert report.queries == 55 and report.unanswerable == 13
     assert check(report, json.loads(THRESHOLDS.read_text())) == []
 
 

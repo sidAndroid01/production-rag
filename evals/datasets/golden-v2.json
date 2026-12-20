@@ -61,6 +61,10 @@
     {
       "source": "membership-events.md",
       "content": "# Community events\nWe host free guided hikes on the first Saturday of every month from each store. Beginner climbing clinics cost 35 dollars and include harness and shoe rental. Events can be booked in the app up to 30 days in advance, and cancellations less than 24 hours before the event forfeit the fee."
+    },
+    {
+      "source": "Jordan_Lee_Resume.md",
+      "content": "# Jordan Lee\nMobile engineer with six years of experience building retail apps in Kotlin. Currently leads the checkout rewrite at Harbor Retail, after four years at Pinecrest Studio. Built an offline barcode scanner used by 2,000 store associates. Languages: Kotlin, Swift and SQL."
     }
   ],
   "queries": [
@@ -104,6 +108,8 @@
     {"id": "q38", "question": "Another shop sells the same jacket for less. Will you lower my price?", "relevant_sources": ["price-match.md"], "expected_terms": ["identical"], "tags": ["paraphrase"]},
     {"id": "q39", "question": "Is two factor login mandatory for my inbox?", "relevant_sources": ["security-policy.md"], "expected_terms": ["Multi factor"], "tags": ["paraphrase"]},
     {"id": "q40", "question": "What cabin can staff fly in on a short business trip?", "relevant_sources": ["expense-policy.md"], "expected_terms": ["economy"], "tags": ["paraphrase"]},
+    {"id": "t01", "question": "What is the person in the resume working on?", "relevant_sources": ["Jordan_Lee_Resume.md"], "expected_terms": ["checkout"], "tags": ["title"]},
+    {"id": "t02", "question": "What are the skills in the resume?", "relevant_sources": ["Jordan_Lee_Resume.md"], "expected_terms": ["Kotlin"], "tags": ["title"]},
     {"id": "u01", "question": "What is the CEO's home address?", "relevant_sources": [], "tags": ["unanswerable"]},
     {"id": "u02", "question": "Do you sell electric bicycles?", "relevant_sources": [], "tags": ["unanswerable"]},
     {"id": "u03", "question": "What was last quarter's revenue?", "relevant_sources": [], "tags": ["unanswerable"]},
@@ -113,6 +119,9 @@
     {"id": "u07", "question": "Who won the football match yesterday?", "relevant_sources": [], "tags": ["unanswerable"]},
     {"id": "u08", "question": "What is the wifi password at the Portland store?", "relevant_sources": [], "tags": ["unanswerable"]},
     {"id": "u09", "question": "Do you offer ski tuning?", "relevant_sources": [], "tags": ["unanswerable"]},
-    {"id": "u10", "question": "What is the dental insurance provider for employees?", "relevant_sources": [], "tags": ["unanswerable"]}
+    {"id": "u10", "question": "What is the dental insurance provider for employees?", "relevant_sources": [], "tags": ["unanswerable"]},
+    {"id": "u11", "question": "How many gift shops are in Paris?", "relevant_sources": [], "tags": ["unanswerable", "title"]},
+    {"id": "u12", "question": "What store sells sourdough bread?", "relevant_sources": [], "tags": ["unanswerable", "title"]},
+    {"id": "u13", "question": "Who wrote the employee of the month song?", "relevant_sources": [], "tags": ["unanswerable", "title"]}
   ]
 }

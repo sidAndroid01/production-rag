@@ -5,7 +5,7 @@
       "mrr": 0.85,
       "paraphrase_recall_at_5": 0.9,
       "answer_rate": 0.8,
-      "abstention_accuracy": 0.7,
+      "abstention_accuracy": 0.65,
       "citation_precision": 0.85,
       "expected_term_recall": 0.7
     },

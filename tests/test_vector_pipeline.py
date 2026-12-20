@@ -10,7 +10,7 @@ from auth import ApiKeyStore, hash_key
 from embeddings import DIMENSIONS, LocalFastEmbedder
 from permissions import Principal
 from persistence import PostgresPersistence
-from query import RagQueryPipeline
+from query import RagQueryPipeline, title_match
 
 
 class FakeEmbedder:
@@ -270,3 +270,14 @@ def test_embedder_batching_and_threads_come_from_the_environment(monkeypatch):
     monkeypatch.setenv("RAG_EMBED_BATCH_SIZE", "0")
     with pytest.raises(ValueError):
         LocalFastEmbedder.from_environment()
+
+
+def test_title_match_counts_words_only_the_filename_supplies():
+    resume, text = "Siddhant_Mishra_AI_ML_Resume.pdf", "Siddhant builds RAG systems."
+    assert title_match("Summarize the resume", resume, text) == 0.5
+    assert title_match("What is the capital of France?", resume, text) == 0.0
+    # Short fragments and the file extension do not name a document.
+    assert title_match("What does ML stand for in baseball?", resume, text) == 0.0
+    assert title_match("What is a pdf?", resume, text) == 0.0
+    # The passage already says "gift", so the filename adds no evidence.
+    assert title_match("How many gift shops?", "gift-cards.md", "A gift card never expires.") == 0.0

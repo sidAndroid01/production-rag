@@ -219,3 +219,19 @@ def test_migration_backfilled_source_ids_for_old_documents(store: PostgresPersis
             "'source_modified_at', 'last_checked_at')"
         )
         assert cursor.fetchone()[0] == 5
+
+
+def test_a_question_can_name_the_file_instead_of_its_text(
+    store: PostgresPersistence, tenant: str
+) -> None:
+    question = "What is the person in the resume working on?"
+    ingest_as = RagIngestionPipeline().ingest
+    store.persist(ingest_as(b"Leads the checkout rewrite.", "Jo_Resume.pdf", tenant), vectors(1))
+    store.persist(ingest_as(b"Leads the search rewrite.", "notes.txt", tenant), vectors(1))
+    hidden = ingest_as(b"Leads a secret rewrite.", "hidden_resume.txt", tenant)
+    store.persist(hidden, vectors(1), allowed_groups=["hr"])
+    # One first-stage slot: the filename alone must still bring the resume in.
+    rows = store.search_hybrid(tenant, question, vectors(1)[0], limit=1, candidate_limit=1)
+    assert [row["source"] for row in rows] == ["Jo_Resume.pdf"]
+    rows = store.search_hybrid(tenant, question, vectors(1)[0])
+    assert {row["source"] for row in rows} == {"Jo_Resume.pdf", "notes.txt"}

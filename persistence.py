@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any
 
 from embeddings import DIMENSIONS, MODEL_NAME
+from query import TITLE_WEIGHT, title_match, title_terms
 
 # Rows are visible when the document has no ACL or shares a group with the
 # caller. Applied in SQL before LIMIT so restricted rows never use top-k slots.
@@ -433,6 +434,36 @@ class PostgresPersistence:
             )
             names = [column.name for column in cursor.description]
             keyword_rows = [dict(zip(names, row, strict=True)) for row in cursor.fetchall()]
+            # People name the document ("the resume") even when its text never
+            # does, so passages of documents with a matching filename compete too.
+            title_rows: list[dict[str, Any]] = []
+            wanted = title_terms(query_text)
+            if wanted:
+                cursor.execute(
+                    f"""
+                    SELECT {columns}, 1 - (c.embedding <=> %s::vector) AS semantic_score
+                    FROM chunks AS c
+                    JOIN documents AS d USING (tenant_id, document_id)
+                    WHERE c.tenant_id = %s AND c.embedding IS NOT NULL
+                      AND c.embedding_model = %s
+                      AND d.status = 'ready'
+                      AND regexp_split_to_array(lower(d.source), '[^a-z0-9]+') && %s::text[]
+                      AND {ACL_FILTER}
+                    ORDER BY c.embedding <=> %s::vector
+                    LIMIT %s
+                    """,
+                    (
+                        vector_literal,
+                        tenant_id,
+                        model_name,
+                        sorted(wanted),
+                        list(groups),
+                        vector_literal,
+                        candidate_limit,
+                    ),
+                )
+                names = [column.name for column in cursor.description]
+                title_rows = [dict(zip(names, row, strict=True)) for row in cursor.fetchall()]
 
         # Rank fusion avoids pretending that cosine and ts_rank_cd are on the
         # same scale. The second-stage score also rewards exact query terms.
@@ -452,6 +483,18 @@ class PostgresPersistence:
             )
             candidate["keyword_score"] = float(row["keyword_score"] or 0.0)
             candidate["keyword_rank"] = rank
+
+        for row in title_rows:
+            candidates.setdefault(
+                row["id"],
+                {
+                    **row,
+                    "semantic_score": float(row["semantic_score"] or 0.0),
+                    "keyword_score": 0.0,
+                    "semantic_rank": None,
+                    "keyword_rank": None,
+                },
+            )
 
         query_terms = set(re.findall(r"[a-zA-Z0-9]+", query_text.lower()))
         max_keyword_score = max(
@@ -473,6 +516,7 @@ class PostgresPersistence:
                 + 0.25 * keyword_score
                 + 0.10 * overlap
                 + 0.05 * rank_signal
+                + TITLE_WEIGHT * title_match(query_text, candidate["source"], candidate["text"])
             )
         return sorted(
             candidates.values(),

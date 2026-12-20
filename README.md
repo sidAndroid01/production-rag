@@ -470,7 +470,9 @@ This is citation *alignment*, not entailment: the response now cites exactly wha
 
 ## Phase 15: evaluation that counts
 
-Phase 9's golden set had four pre-chunked snippets and scored only the in-memory lexical retriever; it could not see the pgvector path, the evidence gate, generation, or citations. [`golden-v2.json`](evals/datasets/golden-v2.json) is a 15-document policy corpus with 50 questions: 34 literal, 6 paraphrased with little shared vocabulary ("Can I work from home?" against "Remote work is allowed…"), and 10 unanswerable questions that must abstain.
+Phase 9's golden set had four pre-chunked snippets and scored only the in-memory lexical retriever; it could not see the pgvector path, the evidence gate, generation, or citations. [`golden-v2.json`](evals/datasets/golden-v2.json) is a 16-document corpus with 55 questions: 34 literal, 6 paraphrased with little shared vocabulary ("Can I work from home?" against "Remote work is allowed…"), 2 that name a document only by its filename ("What are the skills in the resume?"), and 13 unanswerable questions that must abstain.
+
+Filenames count as evidence only for words the passage itself lacks (`title_match` in `query.py`). A resume rarely says "resume", so questions about "the resume" used to be declined; a plain filename bonus fixed them but also let "How many gift shops are in Paris?" borrow evidence from `gift-cards.md`. Matching happens at query time, so renames apply at once and nothing is re-indexed.
 
 [`evals/evaluate.py`](evals/evaluate.py) now drives the real `RagApiApplication`: documents go through `POST /v1/documents` and questions through `POST /v1/query`, so ingestion, identity, ACLs, hybrid retrieval, both evidence gates, generation, and citation alignment are measured together.
 

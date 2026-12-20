@@ -81,6 +81,28 @@ def _cosine(left: Counter[str], right: Counter[str]) -> float:
     return numerator / (left_norm * right_norm) if left_norm and right_norm else 0.0
 
 
+# Bonus for a question that names the document's file, scaled by how much of the
+# question does. Calibrated with the "title" questions in evals/datasets.
+TITLE_WEIGHT = 0.25
+
+
+def title_terms(text: str) -> set[str]:
+    """Words that can name a document; one- and two-letter matches are mostly noise."""
+    return {term for term in _terms(text) if len(term) > 2}
+
+
+def title_match(question: str, source: str, text: str) -> float:
+    """Share of the question's words that only the filename supplies.
+
+    A resume rarely says "resume". Words the passage does contain are already
+    scored, and counting them twice would let "gift shops in Paris" borrow
+    evidence from gift-cards.md.
+    """
+    asked = title_terms(question)
+    title = title_terms(re.sub(r"\.[a-zA-Z0-9]+$", "", source))
+    return len((asked & title) - title_terms(text)) / len(asked) if asked else 0.0
+
+
 class RagQueryPipeline:
     """Validate, retrieve, gate, answer, and cite a query."""
 
@@ -124,7 +146,14 @@ class RagQueryPipeline:
     def _retrieve(self, question: str, tenant_id: str) -> list[tuple[ChunkLike, float]]:
         query_terms = _terms(question)
         candidates = (
-            (chunk, _cosine(query_terms, _terms(chunk.text)))
+            (
+                chunk,
+                min(
+                    1.0,
+                    _cosine(query_terms, _terms(chunk.text))
+                    + TITLE_WEIGHT * title_match(question, chunk.source, chunk.text),
+                ),
+            )
             for chunk in self.chunks
             if chunk.tenant_id == tenant_id
         )
