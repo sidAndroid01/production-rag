@@ -6,8 +6,8 @@
 
 Reads RENDER_API_KEY, DATABASE_URL and RAG_METRICS_TOKEN from the environment
 and the key list from secrets/api-keys.json. Values are sent to Render's API
-and never printed. Render builds the public GitHub repo's Dockerfile; with
-auto-deploy on, every push to main redeploys.
+and never printed. Render builds the public GitHub repo's Dockerfile from main;
+run this again after pushing, since a push alone may not start a build.
 """
 
 from __future__ import annotations

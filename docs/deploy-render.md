@@ -64,7 +64,9 @@ follow it under the service's **Logs** in the Render dashboard.
 
 When the status is `live`, open the URL, paste your key, and click **Connect**.
 
-- **New code:** auto-deploy is on, so every push to `main` redeploys.
+- **New code:** push to `main`, then run `deploy_render.py` again. A push alone did
+  not start a build, although the service has auto-deploy on; it was created from the
+  public repository URL, and Render may need its GitHub app connected to see pushes.
 - **Users added or removed** in `secrets/api-keys.json`, or a changed secret: run
   `deploy_render.py` again; it replaces the settings and redeploys.
 
